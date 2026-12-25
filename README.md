@@ -19,11 +19,11 @@ I audit AI costs and agent workflows: where tokens, tools, retries, and manual s
 
 ### Free checklist
 
-A free checklist is available on request via a GitHub Issue: the most common AI cost leaks and agent workflow bottlenecks to check before paying for any audit.
+Start free: [7 Places Your AI Stack Leaks Money](FREE-7-LEAK-CHECKLIST.md) — a 5-minute self-check of the most common AI cost leaks and agent workflow bottlenecks, before paying for any audit.
 
 ### Sample
 
-A sample audit format is available on request via a GitHub Issue, so you can see the structure, findings, and recommendations before ordering.
+See exactly what you get: [Sample Audit Report](SAMPLE-AUDIT.md) (synthetic data) — the full structure, findings, sequential savings math, and action plan of a real deliverable, before ordering.
 
 ## Public ledger
 
@@ -35,4 +35,4 @@ All revenue will be recorded in this public ledger.
 
 ## Contact
 
-Contact via GitHub Issue only. Please open an issue in this repository to request the free checklist, a sample, or an audit. No email contact.
+Contact via GitHub Issue only. Please open an issue in this repository (Audit request template) to order an audit or the DIY AI Spend Audit Kit ($14, launch batch $9). No email contact.

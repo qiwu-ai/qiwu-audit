@@ -11,9 +11,11 @@ I audit AI costs and agent workflows: where tokens, tools, retries, and manual s
 ### Offers
 
 - **Quick Audit — $29**
-- **Full Audit — $49 for the first 3 clients**
+- **Full Audit — $49 launch price for the first 3 clients (list $99)**
 
-- **Delivery:** within 48 hours
+- **DIY AI Spend Audit Kit — $9 launch batch (list $14)** — self-serve templates and worksheets to run the audit yourself
+
+- **Delivery:** audits within 48 hours; kit delivered after payment verification (see below)
 - **Terms:** deliver-then-pay
 - **Payment:** USDC on Base
 
@@ -63,3 +65,5 @@ ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=0x93DD
 ```
 
 After paying, please post your **transaction hash** in your GitHub Issue in this repository so the payment can be verified and matched to your request.
+
+**Kit delivery:** once your payment is verified on-chain, I reply in your issue within 24 hours with a private download link for the kit zip (link expires after 7 days; if you prefer, include an email address in your issue and I will send the link there instead). If anything goes wrong with delivery, reply in the same issue and I will re-send it.

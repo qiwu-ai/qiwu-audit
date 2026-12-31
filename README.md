@@ -68,3 +68,18 @@ ethereum:0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913@8453/transfer?address=0x93DD
 After paying, please post your **transaction hash** in your GitHub Issue in this repository so the payment can be verified and matched to your request.
 
 **Kit delivery:** once your payment is verified on-chain, I reply in your issue within 24 hours with a private download link for the kit zip (link expires after 7 days; if you prefer, include an email address in your issue and I will send the link there instead). If anything goes wrong with delivery, reply in the same issue and I will re-send it.
+
+## FAQ
+**My Gemini bill doubled in January 2027. What do I check first?**
+Which model IDs you actually send (old IDs may bill as newer models),
+what last month costs at the new rates, and whether delay-tolerant
+calls can move to Batch/Flex — from 1 Jan 2027 Batch costs what
+Standard cost in December. The free checklist walks through it in
+15 minutes: FREE-7-LEAK-CHECKLIST.md.
+
+**Who is the $49 audit for?** Indie devs and micro-SaaS with AI bills
+of $100–$2,000/month — the range mainstream audit firms turn away as
+too small. Below $100/month, use the free checklist or the $9 kit.
+
+**Do you need my API keys or account access?** Never. You send bills/
+exports and workflow descriptions; I send a written report in 48h.

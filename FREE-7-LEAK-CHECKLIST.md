@@ -58,6 +58,46 @@ so you know when a change is worth acting on.
 
 ---
 
+## Timed check — Gemini Flash prices double on 1 January 2027
+
+Leak 7, with a date on it. Google's Gemini API pricing page lists two
+prices for Gemini 3.8 Flash and 3.6 Flash: the current introductory
+rates run through 31 December 2026, and every paid line doubles from
+1 January 2027 (standard tier, per 1M tokens):
+
+| Line | Through 31 Dec 2026 | From 1 Jan 2027 |
+| --- | --- | --- |
+| Input | $0.75 | $1.50 |
+| Output (thinking included) | $3.75 | $7.50 |
+| Cached input | $0.075 | $0.15 |
+| Cache storage (per 1M tokens/hour) | $0.50 | $1.00 |
+| Batch / Flex input · output | $0.375 · $1.875 | $0.75 · $3.75 |
+
+The free tier is not affected. Source: Google's Gemini Developer API
+pricing page (ai.google.dev/gemini-api/docs/pricing), checked
+31 December 2026 — re-check it before acting, prices move.
+
+**15-minute check, before your January bill does it for you:**
+
+1. **Find every Flash call.** Search your code and config for the model
+   IDs you actually send — including older IDs you set months ago and
+   never revisited. What matters is which model answers and bills you
+   today, not which one you picked originally.
+2. **Re-price December at January rates.** Take last month's Flash
+   token counts and multiply by the new column. That difference is
+   your January surprise, known in advance.
+3. **Move what can wait to Batch or Flex.** From 1 January, Batch/Flex
+   costs exactly what Standard costs today — anything that tolerates
+   delay keeps the old price by changing tier, not model.
+4. **Route the easy bulk down.** High-volume, low-risk calls (leak 3)
+   are candidates for a cheaper Flash-Lite-class model; keep 3.8/3.6
+   Flash for work that needs it, with an escalation path.
+5. **Audit your cache.** Cached input and cache storage both double.
+   A cache that barely paid at $0.075 may not pay at $0.15 plus doubled
+   storage — measure hit rate before renewing long-lived caches.
+
+---
+
 ## Found leaks? Two ways to go deeper
 
 - **DIY:** the **AI Spend Audit Kit** ($14, launch batch $9) packages the
@@ -66,7 +106,9 @@ so you know when a change is worth acting on.
   verification-gate checklist, context-diet worksheet, monthly re-check
   calendar, and a fully worked example ($412/mo → $187/mo, synthetic).
 - **Done for you:** **AI Cost & Agent Workflow Audit** — Quick Fix **$29** /
-  Full Audit **$49 launch price (list $99)**, async written report within
+  Full Audit **$49 launch price (list $99)**, priced for indie AI bills
+  in the $100–$2,000/month range that mainstream audit firms usually
+  turn away as too small to audit profitably. Async written report within
   **48h** (typically 24–48h), USDC accepted, pay after delivery on direct
   orders. See the sample report first: `SAMPLE-AUDIT.md` (synthetic data,
   real method). Order via GitHub issue on `qiwu-ai/qiwu-audit`.

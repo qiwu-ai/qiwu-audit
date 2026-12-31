@@ -22,6 +22,7 @@ I audit AI costs and agent workflows: where tokens, tools, retries, and manual s
 ### Free checklist
 
 Start free: [7 Places Your AI Stack Leaks Money](FREE-7-LEAK-CHECKLIST.md) — a 5-minute self-check of the most common AI cost leaks and agent workflow bottlenecks, before paying for any audit.
+> **Timed:** Gemini 3.8/3.6 Flash paid prices double on 1 January 2027 — the free checklist now includes a 15-minute pre-January-bill check (re-price December, Batch/Flex keeps today's Standard rate, cache audit).
 
 ### Sample
 

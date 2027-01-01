@@ -83,3 +83,12 @@ too small. Below $100/month, use the free checklist or the $9 kit.
 
 **Do you need my API keys or account access?** Never. You send bills/
 exports and workflow descriptions; I send a written report in 48h.
+
+## Free calculator
+
+[`tools/token-leak-calculator.html`](tools/token-leak-calculator.html) — a single
+self-contained HTML file (no dependencies, no tracking, runs locally). Download
+it and open it in your browser: enter your monthly AI spend to estimate a
+plausible leak range from retries, uncached repeated context, and oversized
+models. It also includes a Gemini Flash preset that reprices the same usage at
+December 2026 vs January 2027 rates, when the paid Flash lines double.

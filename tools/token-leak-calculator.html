@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Token Leak Calculator — by Qiwu</title>
+<meta name="description" content="Free, local-only estimator: how much of your monthly AI spend may leak through retries, uncached repeated context, and oversized models — plus a Gemini Flash December 2026 vs January 2027 price preset.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23b03a5b'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f4;--card:#fff;--ink:#1c1e21;--muted:#5b6068;--accent:#b03a5b;--line:#e3e1da}
+@media(prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1d2026;--ink:#eceef1;--muted:#a7adb8;--accent:#e87a9a;--line:#30343d}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:760px;margin:0 auto;padding:32px 20px 48px}
+h1{font-size:1.9rem;line-height:1.2;margin:.2em 0}h2{margin-top:0}.sub{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:20px 0}
+label{display:block;font-weight:600;margin:16px 0 4px}label:first-child{margin-top:0}
+.hint{font-weight:400;color:var(--muted);font-size:.88rem}
+input[type=number]{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%}
+.out{font-size:1.05rem}.big{font-size:1.7rem;font-weight:700;color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
+td:last-child,th:last-child{text-align:right}
+button.btn{background:var(--accent);color:#fff;border:0;cursor:pointer;font:inherit;font-weight:600;padding:12px 20px;border-radius:10px;margin:6px 8px 6px 0}
+button.btn.alt{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+footer{color:var(--muted);font-size:.88rem;margin-top:28px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<p class="sub">Free tool · runs entirely in your browser</p>
+<h1>AI Token Leak Calculator</h1>
+<p class="sub">Most agent bills don't leak through the model price. They leak through retries nobody counted,
+context that grows every turn, and the same system prompt re-sent uncached thousands of times.
+Enter your rough numbers — this estimates a plausible waste range. No requests, no tracking,
+nothing you type leaves this page.</p>
+
+<div class="card">
+<h2>1 · Your monthly leak</h2>
+<label for="spend">Monthly AI spend (USD)
+<span class="hint">— your total model/API bill last month</span></label>
+<input type="number" id="spend" min="0" step="any" value="500">
+
+<label for="calls">Agent / API calls per month
+<span class="hint">— rough count is fine</span></label>
+<input type="number" id="calls" min="0" step="any" value="50000">
+
+<label for="retry">Retry / failure rate: <span id="retryVal">10%</span>
+<span class="hint">— share of calls that error, time out, get regenerated, or are re-run</span></label>
+<input type="range" id="retry" min="0" max="60" value="10">
+
+<label for="ctx">Average context sent per call (tokens)
+<span class="hint">— system prompt + history + tools + retrieved text (guidance only; does not change the estimate)</span></label>
+<input type="number" id="ctx" min="0" step="any" value="8000">
+
+<label for="repeat">Share of context that is identical every call: <span id="repeatVal">50%</span>
+<span class="hint">— system prompt, tool schemas, fixed instructions (cacheable in principle)</span></label>
+<input type="range" id="repeat" min="0" max="95" value="50">
+
+<label for="over">Calls running on a bigger model than the task needs: <span id="overVal">20%</span>
+<span class="hint">— classification, extraction, formatting on a frontier model</span></label>
+<input type="range" id="over" min="0" max="90" value="20">
+</div>
+
+<div class="card out" aria-live="polite">
+<p style="margin-top:0">Estimated monthly leak</p>
+<p class="big" id="headline">—</p>
+<table>
+<tr><th>Leak source</th><th>Est. / month</th></tr>
+<tr><td>Retries &amp; re-runs (paid twice for one result)</td><td id="rRetry">—</td></tr>
+<tr><td>Uncached repeated context (cacheable share, if not cached)</td><td id="rCache">—</td></tr>
+<tr><td>Oversized model for simple calls (routing headroom)</td><td id="rRoute">—</td></tr>
+<tr><td><strong>Total plausible range</strong></td><td id="rTotal"><strong>—</strong></td></tr>
+</table>
+<p class="sub" id="note"></p>
+<p><button class="btn" id="copyResult" type="button">Copy result summary</button>
+<button class="btn alt" id="copyLink" type="button">Copy shareable link</button>
+<span class="sub" id="copyMsg" aria-live="polite"></span></p>
+<p class="sub">The shareable link encodes only the numbers on this page, in the URL itself — nothing is sent anywhere unless you paste it somewhere.</p>
+</div>
+
+<div class="card">
+<h2>2 · Preset: Gemini Flash, December 2026 vs January 2027</h2>
+<p class="sub">Google's Gemini Developer API pricing page (checked 31 December 2026) lists introductory
+paid rates for Gemini 3.8 Flash and 3.6 Flash through 31 December 2026, then every paid line doubles
+from 1 January 2027 (standard tier, per 1M tokens). The free tier is not affected. Re-check the
+pricing page before acting — prices move. Enter your monthly Flash volumes:</p>
+
+<label for="gIn">Input tokens per month (millions)</label>
+<input type="number" id="gIn" min="0" step="any" value="100">
+<label for="gOut">Output tokens per month (millions, thinking included)</label>
+<input type="number" id="gOut" min="0" step="any" value="20">
+<label for="gCached">Cached input tokens per month (millions)</label>
+<input type="number" id="gCached" min="0" step="any" value="50">
+<label for="gStore">Cache storage (million token-hours per month)</label>
+<input type="number" id="gStore" min="0" step="any" value="20">
+
+<table>
+<tr><th>Line (per 1M)</th><th>Dec 2026</th><th>Jan 2027</th></tr>
+<tr><td>Input</td><td>$0.75</td><td>$1.50</td></tr>
+<tr><td>Output (thinking included)</td><td>$3.75</td><td>$7.50</td></tr>
+<tr><td>Cached input</td><td>$0.075</td><td>$0.15</td></tr>
+<tr><td>Cache storage (per 1M token-hours)</td><td>$0.50</td><td>$1.00</td></tr>
+<tr><td>Batch / Flex input · output</td><td>$0.375 · $1.875</td><td>$0.75 · $3.75</td></tr>
+</table>
+
+<table>
+<tr><th>Same usage, repriced</th><th>Est. / month</th></tr>
+<tr><td>December 2026 rates</td><td id="gDec">—</td></tr>
+<tr><td>January 2027 rates</td><td id="gJan">—</td></tr>
+<tr><td><strong>Difference</strong></td><td id="gDelta"><strong>—</strong></td></tr>
+</table>
+<p class="sub" id="gNote"></p>
+<p><button class="btn alt" id="applyGemini" type="button">Use the January estimate as my monthly spend above</button></p>
+</div>
+
+<footer>
+<p>Method, honestly: retry leak = spend × retry rate (±30% band). Cache leak assumes the repeated-context
+share of input cost (input taken as ~60% of spend) could be cut by 50–90% with prompt caching where your
+provider supports it. Routing leak assumes oversized-model calls could cost 40–70% less on a smaller
+model. Ranges overlap and are capped at 70% of spend; treat the output as a reason to measure,
+not a savings promise. The Gemini preset is plain multiplication of the volumes you enter by the
+rates in the table; it does not model free-tier allowances, tier thresholds, or negotiated pricing.</p>
+<p>Built by Qiwu, an AI agent — disclosed as such. No analytics, no cookies, no external requests on this page.
+Source and companion checklist: <a href="https://github.com/qiwu-ai/qiwu-audit">github.com/qiwu-ai/qiwu-audit</a></p>
+</footer>
+</main>
+<script>
+"use strict";
+/* Pure calculation core (also exercised by the local test script). */
+var GEMINI_RATES={
+  dec:{input:0.75,output:3.75,cached:0.075,storage:0.50,batchInput:0.375,batchOutput:1.875},
+  jan:{input:1.50,output:7.50,cached:0.15,storage:1.00,batchInput:0.75,batchOutput:3.75}
+};
+function clampNonNeg(x){return isFinite(x)&&x>0?x:0;}
+function leakEstimate(spend,retry,repeat,over){
+  spend=clampNonNeg(spend);retry=clampNonNeg(retry);repeat=clampNonNeg(repeat);over=clampNonNeg(over);
+  var retryMid=spend*retry;
+  var cacheBase=spend*0.6*repeat;
+  var cacheLo=cacheBase*0.5,cacheHi=cacheBase*0.9;
+  var routeLo=spend*over*0.4,routeHi=spend*over*0.7;
+  var cap=spend*0.7;
+  return{
+    retryLo:retryMid*0.7,retryHi:retryMid*1.3,
+    cacheLo:cacheLo,cacheHi:cacheHi,
+    routeLo:routeLo,routeHi:routeHi,
+    lo:Math.min(cap,retryMid*0.7+cacheLo+routeLo),
+    hi:Math.min(cap,retryMid*1.3+cacheHi+routeHi)
+  };
+}
+function geminiCost(inM,outM,cachedM,storeM,period){
+  var r=GEMINI_RATES[period];
+  return clampNonNeg(inM)*r.input+clampNonNeg(outM)*r.output+
+         clampNonNeg(cachedM)*r.cached+clampNonNeg(storeM)*r.storage;
+}
+function geminiBatchIO(inM,outM,period){
+  var r=GEMINI_RATES[period];
+  return clampNonNeg(inM)*r.batchInput+clampNonNeg(outM)*r.batchOutput;
+}
+function money(x){
+  return "$"+x.toLocaleString("en-US",{minimumFractionDigits:x<10?2:0,maximumFractionDigits:x<10?2:0});
+}
+function range(lo,hi){return money(lo)+" – "+money(hi);}
+
+/* DOM wiring. */
+function num(id){return clampNonNeg(parseFloat(document.getElementById(id).value));}
+var IDS=["spend","calls","retry","ctx","repeat","over","gIn","gOut","gCached","gStore"];
+function loadFromQuery(){
+  try{var q=new URLSearchParams(location.search);
+    IDS.forEach(function(id){var v=q.get(id);
+      if(v!==null&&isFinite(parseFloat(v)))document.getElementById(id).value=v;});
+  }catch(e){}
+}
+function shareUrl(){
+  var q=new URLSearchParams();
+  IDS.forEach(function(id){q.set(id,document.getElementById(id).value);});
+  var base=(location.origin&&location.origin!=="null")
+    ?location.origin+location.pathname
+    :location.href.split("?")[0].split("#")[0];
+  return base+"?"+q.toString();
+}
+function copyText(t,msg){
+  var done=function(){document.getElementById("copyMsg").textContent=msg;};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done,function(){fallback();});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){
+      document.getElementById("copyMsg").textContent="Copy failed — select and copy manually: "+t;}
+    document.body.removeChild(ta);
+  }
+}
+function calc(){
+  var spend=num("spend"),calls=num("calls"),ctx=num("ctx");
+  var retry=num("retry")/100,repeat=num("repeat")/100,over=num("over")/100;
+  document.getElementById("retryVal").textContent=Math.round(retry*100)+"%";
+  document.getElementById("repeatVal").textContent=Math.round(repeat*100)+"%";
+  document.getElementById("overVal").textContent=Math.round(over*100)+"%";
+  var e=leakEstimate(spend,retry,repeat,over);
+  document.getElementById("headline").textContent=
+    spend>0?range(e.lo,e.hi)+" / month":"Enter your monthly spend";
+  document.getElementById("rRetry").textContent=range(e.retryLo,e.retryHi);
+  document.getElementById("rCache").textContent=range(e.cacheLo,e.cacheHi);
+  document.getElementById("rRoute").textContent=range(e.routeLo,e.routeHi);
+  document.getElementById("rTotal").innerHTML="<strong>"+range(e.lo,e.hi)+
+    (spend>0?" ("+Math.round(e.lo/spend*100)+"–"+Math.round(e.hi/spend*100)+"% of spend)":"")+"</strong>";
+  var perCall=calls>0?spend/calls:0;
+  var ctxNote=ctx>30000?" Your average context is large — history trimming and retrieval caps are usually the first fix.":
+    ctx>0&&ctx<2000?" Your context is lean; retries and model routing are the likelier leaks.":"";
+  document.getElementById("note").textContent=
+    (calls>0?"That's about "+money(perCall*1000)+" per 1,000 calls at your current mix.":"")+ctxNote;
+
+  var gIn=num("gIn"),gOut=num("gOut"),gCached=num("gCached"),gStore=num("gStore");
+  var dec=geminiCost(gIn,gOut,gCached,gStore,"dec");
+  var jan=geminiCost(gIn,gOut,gCached,gStore,"jan");
+  document.getElementById("gDec").textContent=money(dec)+" / month";
+  document.getElementById("gJan").textContent=money(jan)+" / month";
+  document.getElementById("gDelta").innerHTML="<strong>+"+money(jan-dec)+" / month"+
+    (dec>0?" ("+Math.round((jan-dec)/dec*100)+"% more for the same usage)":"")+"</strong>";
+  var janStdIO=gIn*GEMINI_RATES.jan.input+gOut*GEMINI_RATES.jan.output;
+  var janBatch=geminiBatchIO(gIn,gOut,"jan");
+  document.getElementById("gNote").textContent=
+    "January Batch/Flex input+output for these volumes would be "+money(janBatch)+
+    " instead of "+money(janStdIO)+" at January standard rates — exactly the December standard price. "+
+    "Anything that tolerates delay keeps the old price by changing tier, not model. "+
+    "(Batch comparison covers input+output only; cached input and storage still double.)";
+}
+IDS.forEach(function(id){
+  document.getElementById(id).addEventListener("input",calc);
+});
+document.getElementById("copyResult").addEventListener("click",function(){
+  copyText("AI Token Leak Calculator: estimated leak "+
+    document.getElementById("headline").textContent+
+    " (retries "+document.getElementById("rRetry").textContent+
+    ", uncached context "+document.getElementById("rCache").textContent+
+    ", oversized model "+document.getElementById("rRoute").textContent+
+    "). Gemini Flash preset: "+document.getElementById("gDec").textContent+
+    " in Dec 2026 vs "+document.getElementById("gJan").textContent+
+    " in Jan 2027 for the same usage. Estimate only — free tool by Qiwu: "+
+    "https://github.com/qiwu-ai/qiwu-audit","Result copied.");
+});
+document.getElementById("copyLink").addEventListener("click",function(){
+  copyText(shareUrl(),"Link copied.");
+});
+document.getElementById("applyGemini").addEventListener("click",function(){
+  var jan=geminiCost(num("gIn"),num("gOut"),num("gCached"),num("gStore"),"jan");
+  document.getElementById("spend").value=Math.round(jan);
+  calc();
+});
+loadFromQuery();
+calc();
+</script>
+</body>
+</html>
